@@ -1,0 +1,74 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cta from '../Cta.astro';
+import Icon from '../Icon.astro';
+import type { Lang } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = t(lang);
+const entries = (await getCollection('projects', (e) => e.id.startsWith(`${lang}/`)))
+  .sort((a, b) => a.data.order - b.data.order);
+const items = await Promise.all(entries.map(async (e) => ({ e, Content: (await render(e)).Content })));
+---
+<Base lang={lang} pageKey="projects" title={tr.projects.seoTitle} description={tr.projects.description}>
+  <div class="wrap page-head">
+    <h1>{tr.projects.title}</h1>
+    <figure class="quote">
+      <blockquote><p>“{tr.projects.quote}”</p></blockquote>
+      <figcaption>— {tr.projects.quoteAuthor}</figcaption>
+    </figure>
+  </div>
+  <div class="wrap list">
+    {items.map(({ e, Content }) => (
+      <article class="project" id={e.id.split('/')[1]}>
+        <header>
+          <Icon name={e.data.icon} tone={e.data.tone} size="lg" />
+          <p class="eyebrow">{e.data.kicker}</p>
+          <h2>{e.data.title}</h2>
+          <ul class="tags" aria-label={tr.projects.areasLabel}>
+            {e.data.areas.map((a) => <li class={`tag tag-${a}`}>{tr.projects.areaNames[a]}</li>)}
+          </ul>
+          <dl class="meta">
+            <div><dt>{tr.projects.role}</dt><dd>{e.data.role}</dd></div>
+            <div><dt>{tr.projects.period}</dt><dd>{e.data.period}</dd></div>
+          </dl>
+        </header>
+        <div class="prose body">
+          <Content />
+          {e.data.link && <p><a href={e.data.link.url}>{e.data.link.label} →</a></p>}
+          {e.data.links && <p class="links">{e.data.links.map((l) => <a href={l.url}>{l.label} →</a>)}</p>}
+        </div>
+      </article>
+    ))}
+  </div>
+  <Cta lang={lang} />
+</Base>
+
+<style>
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  .quote { margin: 0.5rem 0 0; max-width: 44rem; padding-left: 1.25rem; border-left: 2px solid var(--accent); }
+  .quote blockquote { margin: 0; }
+  .quote p { margin: 0; font-family: var(--font-serif); font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem); line-height: 1.35; color: var(--ink); }
+  .quote figcaption { margin-top: 0.75rem; font-size: 0.95rem; color: var(--ink-soft); }
+  .list { padding-bottom: 4rem; }
+  .project {
+    display: grid; gap: 1rem 3rem; grid-template-columns: minmax(0, 1fr);
+    padding-block: 2.5rem; border-top: 1px solid var(--line);
+  }
+  @media (min-width: 900px) { .project { grid-template-columns: 22rem minmax(0, 1fr); } }
+  .meta { margin: 1rem 0 0; display: grid; gap: 0.6rem; font-size: 0.98rem; }
+  .project header :global(.icon) { margin-bottom: 1.1rem; }
+  .tags { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag { font-size: 0.85rem; font-weight: 600; padding: 0.2rem 0.7rem; border-radius: 999px; }
+  .tag-digital { background: var(--teal-bg); color: var(--teal); }
+  .tag-research { background: var(--ochre-bg); color: var(--ochre); }
+  .tag-participatory { background: var(--clay-bg); color: var(--clay); }
+  .body :global(h3) { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin: 1.6rem 0 0.4rem; }
+  .body :global(h3:first-child) { margin-top: 0.2rem; }
+  .meta dt { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); font-weight: 600; }
+  .meta dd { margin: 0; }
+  .body :global(p:first-child) { margin-top: 0; }
+</style>

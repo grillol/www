@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://luigigrillo.com/sitemap-index.xml

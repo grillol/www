@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cta from '../Cta.astro';
+import Icon from '../Icon.astro';
+import type { Lang } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+import { reflection, references } from '../../i18n/reflection';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const r = reflection[lang];
+---
+<Base lang={lang} pageKey="reflection" title={`${t(lang).nav.reflection}: ${r.title.charAt(0).toLowerCase()}${r.title.slice(1)}`} description={r.description}>
+  <div class="wrap page-head head">
+    <Icon name="sprout" tone="green" size="lg" />
+    <h1>{r.title}</h1>
+    {r.intro.map((p, i) => <p class={i === 0 ? 'lead' : undefined}>{p}</p>)}
+  </div>
+
+  <section class="section tint">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{r.features.title}</h2>
+        <p>{r.features.lead}</p>
+      </div>
+      <div class="cards three">
+        {r.features.items.map((it) => (
+          <article class="card">
+            <Icon name={it.icon} tone={it.tone} />
+            <h3>{it.title}</h3>
+            <p>{it.text}</p>
+          </article>
+        ))}
+      </div>
+      <p class="note">{r.features.ai}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{r.principles.title}</h2>
+        <p>{r.principles.lead}</p>
+      </div>
+      <ol class="steps">
+        {r.principles.items.map((it, i) => (
+          <li>
+            <Icon name={it.icon} tone={it.tone} />
+            <div>
+              <h3><span class="n">{i + 1}.</span> {it.title}</h3>
+              <p>{it.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap practice">
+      <div class="practice-head">
+        <Icon name="leaf" tone="green" size="lg" />
+        <div>
+          <h2>{r.practice.title}</h2>
+          <p class="lead">{r.practice.text}</p>
+        </div>
+      </div>
+      <p class="roles-intro">{r.practice.rolesIntro}</p>
+      <div class="cards roles">
+        {r.practice.roles.map((ro) => (
+          <article class="card">
+            <Icon name={ro.icon} tone={ro.tone} />
+            <h3>{ro.title}</h3>
+            <p>{ro.text}</p>
+          </article>
+        ))}
+      </div>
+      <p class="services"><a href="https://dolifarm.com">{r.practice.services} →</a></p>
+    </div>
+  </section>
+
+  <section class="refs-section">
+    <div class="wrap refs">
+      <h2>{r.refsTitle}</h2>
+      <ul>{references.map((ref) => <li lang="en">{ref.text}</li>)}</ul>
+    </div>
+  </section>
+
+  <Cta lang={lang} />
+</Base>
+
+<style>
+  .head h1 { margin-top: 1.25rem; max-width: 22ch; }
+  .head p { max-width: 62ch; }
+  .three { grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); }
+  .note { margin-top: 2rem; color: var(--ink-soft); max-width: 70ch; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.75rem 3rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+  .steps li { display: flex; gap: 1.1rem; align-items: flex-start; }
+  .steps h3 { margin: 0.35rem 0 0.4rem; }
+  .steps p { color: var(--ink-soft); margin: 0; }
+  .n { color: var(--ink-soft); font-weight: 500; }
+  .q { display: flex; flex-direction: column; }
+  .question { margin-top: auto; padding-top: 0.9rem; border-top: 1px solid var(--line); color: var(--ink) !important; font-weight: 600; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .practice { margin-block: 0; }
+  .refs-section { padding-block: 3rem 3.5rem; }
+  .practice-head { display: flex; gap: 1.5rem; align-items: flex-start; margin-bottom: 2rem; }
+  .practice-head h2 { margin-top: 0.4rem; }
+  .roles { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+  .roles-intro { font-weight: 600; margin-bottom: 1rem; }
+  .services { margin-top: 2rem; }
+  .services { margin-bottom: 0; }
+  .services { font-weight: 600; }
+  @media (max-width: 640px) { .practice-head { flex-direction: column; gap: 0.75rem; } }
+  .refs h2 { font-size: 1.2rem; }
+  .refs ul { padding-left: 1.2rem; color: var(--ink-soft); font-size: 0.98rem; max-width: 80ch; }
+  .refs li { margin-bottom: 0.5rem; }
+</style>

@@ -1,0 +1,35 @@
+---
+// Icona Lucide (lucide.dev, licenza ISC) inserita come SVG nella pagina, senza JavaScript.
+// Uso: <Icon name="sprout" tone="green" />  ·  nomi: https://lucide.dev/icons
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+  name: string;
+  tone?: 'green' | 'ochre' | 'clay' | 'teal' | 'plain';
+  size?: 'sm' | 'md' | 'lg';
+  chip?: boolean; // icona dentro un cerchio colorato
+}
+const { name, tone = 'green', size = 'md', chip = true } = Astro.props;
+const file = join(process.cwd(), 'node_modules', 'lucide-static', 'icons', `${name}.svg`);
+// Solo il tag <svg> esterno perde width, height e class: gli elementi interni (rect, circle) li conservano.
+const raw = readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/, '');
+const svg = raw.replace(/<svg[^>]*>/, (tag) =>
+  tag
+    .replace(/\s(width|height|class|stroke-width)="[^"]*"/g, '')
+    .replace('<svg', '<svg aria-hidden="true" focusable="false" stroke-width="1.4"'),
+);
+---
+<span class:list={['icon', `tone-${tone}`, `size-${size}`, { chip }]} set:html={svg} />
+
+<style>
+  .icon { display: inline-grid; place-items: center; flex: none; color: var(--green); }
+  .icon :global(svg) { width: 100%; height: 100%; }
+  .size-sm { width: 1.15rem; height: 1.15rem; }
+  .size-md { width: 1.5rem; height: 1.5rem; }
+  .size-lg { width: 1.9rem; height: 1.9rem; }
+  /* cerchio a linea sottile, senza fondo colorato */
+  .chip { border-radius: 50%; border: 1px solid var(--green-line); padding: 0.75rem; box-sizing: content-box; }
+  .chip.size-lg { padding: 0.9rem; }
+  .chip.size-sm { padding: 0.45rem; }
+</style>

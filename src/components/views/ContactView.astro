@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../Icon.astro';
+import { site, type Lang } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t(lang).contact;
+const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+const rows = [
+  { label: c.emailLabel, value: site.email, href: `mailto:${site.email}` },
+  { label: c.linkedinLabel, value: 'linkedin.com/in/luigigrillo', href: site.linkedin },
+  { label: c.githubLabel, value: 'github.com/grillol', href: site.github },
+  { label: c.dolifarmLabel, value: `dolifarm.com · ${c.dolifarmNote}`, href: site.dolifarm },
+  { label: c.baseLabel, value: c.base },
+];
+---
+<Base lang={lang} pageKey="contact" title={c.seoTitle} description={c.description}>
+  <div class="wrap page-head">
+    <h1>{c.title}</h1>
+    <p class="lead">{c.lead}</p>
+  </div>
+
+  <section class="wrap" aria-labelledby="collab-title">
+    <h2 id="collab-title">{c.collabTitle}</h2>
+    <div class="cards collabs">
+      {c.collabs.map((x) => (
+        <article class="card collab">
+          <Icon name={x.icon} tone={x.tone} />
+          <h3>{x.title}</h3>
+          <p>{x.text}</p>
+          <p class="go"><a href={mailto(x.subject)}>{x.action} →</a></p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap details" aria-labelledby="details-title">
+    <h2 id="details-title">{c.detailsTitle}</h2>
+    <dl class="contacts">
+      {rows.map((r) => (
+        <div>
+          <dt>{r.label}</dt>
+          <dd>{r.href ? <a href={r.href}>{r.value}</a> : r.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</Base>
+
+<style>
+  .collabs { margin-top: 1.5rem; }
+  .collab { display: flex; flex-direction: column; }
+  .go { margin-top: auto; padding-top: 0.5rem; font-weight: 600; }
+  .details { padding-block: 3.5rem 5rem; }
+  .contacts { margin: 1rem 0 0; max-width: 44rem; }
+  .contacts div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--line); }
+  dt { font-weight: 600; color: var(--ink-soft); }
+  dd { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+</style>

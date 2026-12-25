@@ -1,0 +1,27 @@
+---
+// Pagina di solo testo (Privacy): il contenuto è in src/content/pages/<lingua>/<file>.md
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cta from '../Cta.astro';
+import type { Lang, PageKey } from '../../i18n/routes';
+
+interface Props { lang: Lang; pageKey: PageKey; file: string; description: string; cta?: boolean }
+const { lang, pageKey, file, description, cta = true } = Astro.props;
+const entry = await getEntry('pages', `${lang}/${file}`);
+if (!entry) throw new Error(`Testo mancante: src/content/pages/${lang}/${file}.md`);
+const { Content } = await render(entry);
+---
+<Base lang={lang} pageKey={pageKey} title={entry.data.title} description={description}>
+  <div class="wrap page-head">
+    <h1>{entry.data.title}</h1>
+  </div>
+  <div class="wrap prose text">
+    <Content />
+  </div>
+  {cta && <Cta lang={lang} />}
+</Base>
+
+<style>
+  .text { padding-bottom: 4.5rem; }
+  .text :global(p:first-of-type) { font-size: 1.25rem; color: var(--ink-soft); }
+</style>

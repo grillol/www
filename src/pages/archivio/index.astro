@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { t } from '../../i18n/ui';
+
+const a = t('it').archive;
+const notes = (await getCollection('archivio')).sort((x, y) => y.data.date.valueOf() - x.data.date.valueOf());
+const fmt = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base lang="it" title={a.title} description={a.description} noindex>
+  <div class="wrap page-head">
+    <h1>{a.title}</h1>
+  </div>
+  <div class="wrap">
+    {notes.length === 0
+      ? <p class="empty">{a.empty}</p>
+      : <ul class="notes">
+          {notes.map((n) => (
+            <li><time datetime={n.data.date.toISOString().slice(0, 10)}>{fmt.format(n.data.date)}</time> <a href={`/archivio/${n.id}/`}>{n.data.title}</a></li>
+          ))}
+        </ul>}
+  </div>
+</Base>
+
+<style>
+  .notes { list-style: none; padding: 0; margin: 0 0 5rem; max-width: 44rem; }
+  .notes li { padding-block: 0.8rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; }
+  time { color: var(--ink-soft); }
+  .empty { margin-bottom: 5rem; color: var(--ink-soft); }
+</style>
