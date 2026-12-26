@@ -14,12 +14,12 @@ export const routes: Record<PageKey, Record<Lang, string>> = {
 export const navKeys: PageKey[] = ['about', 'reflection', 'projects', 'contact'];
 
 // Versione a pagina unica: le voci del menu portano alle sezioni della home.
-export type SectionKey = 'about' | 'projects' | 'reflection' | 'contact';
-export const sectionKeys: SectionKey[] = ['about', 'projects', 'reflection', 'contact'];
+export type SectionKey = 'offer' | 'projects' | 'principles' | 'contact';
+export const sectionKeys: SectionKey[] = ['offer', 'projects', 'principles', 'contact'];
 export const sections: Record<SectionKey, Record<Lang, string>> = {
-  about: { it: 'chi-sono', en: 'about' },
+  offer: { it: 'cosa-offro', en: 'what-i-offer' },
   projects: { it: 'progetti', en: 'projects' },
-  reflection: { it: 'visione', en: 'vision' },
+  principles: { it: 'come-lavoro', en: 'how-i-work' },
   contact: { it: 'contatti', en: 'contact' },
 };
 export const sectionHref = (key: SectionKey, lang: Lang) => `${routes.home[lang]}#${sections[key][lang]}`;

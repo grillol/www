@@ -1,184 +1,162 @@
 ---
-// Versione a pagina unica: chi sono, competenze, progetti, visione, contatti.
-// I dettagli lunghi (curriculum completo, schede dei progetti, riferimenti) sono in
-// riquadri che si aprono con un clic (<details>), senza JavaScript.
-import { getCollection, getEntry, render } from 'astro:content';
+// Home a pagina unica, pensata come biglietto da visita:
+// presentazione, cosa offro, progetti, come lavoro, contatti.
+// La riflessione completa resta nella pagina Visione.
+import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../../layouts/Base.astro';
 import Icon from '../Icon.astro';
-import { sections, site, type Lang } from '../../i18n/routes';
+import { routes, sections, site, type Lang } from '../../i18n/routes';
 import { t } from '../../i18n/ui';
-import { reflection, references } from '../../i18n/reflection';
+import { reflection } from '../../i18n/reflection';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const tr = t(lang);
 const h = tr.home;
 const o = tr.one;
-const r = reflection[lang];
 const c = tr.contact;
+const roles = reflection[lang].practice.roles;
 
 const portraits = import.meta.glob<{ default: ImageMetadata }>('../../assets/luigi.{jpg,jpeg,png,webp}', { eager: true });
 const photo = Object.values(portraits)[0]?.default;
 
-const cvEntry = await getEntry('pages', `${lang}/about`);
-const Cv = cvEntry ? (await render(cvEntry)).Content : null;
-
-const entries = (await getCollection('projects', (e) => e.id.startsWith(`${lang}/`)))
+// Progetti principali (in quest'ordine) e altre esperienze
+const MAIN = ['dolifarm', 'congresso-sia', 'abitare-gli-iblei'];
+const all = (await getCollection('projects', (e) => e.id.startsWith(`${lang}/`)))
   .sort((a, b) => a.data.order - b.data.order);
-const projects = await Promise.all(entries.map(async (e) => ({ e, Content: (await render(e)).Content })));
+const slug = (id: string) => id.split('/')[1];
+const main = await Promise.all(
+  MAIN.map((s) => all.find((e) => slug(e.id) === s)).filter((e) => e !== undefined)
+    .map(async (e) => ({ e, Content: (await render(e)).Content })),
+);
+const others = all.filter((e) => !MAIN.includes(slug(e.id)));
 
 const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
 const id = (k: keyof typeof sections) => sections[k][lang];
 ---
 <Base lang={lang} pageKey="home" description={h.description} personSchema>
 
-  <!-- Chi sono -->
-  <section id={id('about')} class="wrap block about" aria-labelledby="about-title">
-    <div class="about-main">
+  <!-- Presentazione -->
+  <section class="intro">
+    <div class="wrap intro-inner">
       {photo && <Image src={photo} alt={h.photoAlt} width={Math.min(photo.width, 480)} class="portrait" loading="eager" />}
-      <div>
-        <span class="rule" aria-hidden="true"></span>
-        <h1 id="about-title">{h.aboutTitle}</h1>
-        <p class="subtitle">{h.aboutSubtitle}</p>
-        <p>{h.aboutText}</p>
+      <div class="intro-text">
+        <h1>Luigi Grillo</h1>
+        <p class="headline">{o.headline}</p>
+        <p class="intro-lead">{o.intro}</p>
+        <p class="actions">
+          <a class="button" href={mailto(tr.cta.emailSubject)}>{tr.cta.email}</a>
+          <a class="button ghost" href={site.linkedin}>LinkedIn</a>
+          {site.cv && <a class="button ghost" href={site.cv}>{tr.about.cv}</a>}
+        </p>
       </div>
     </div>
-    <div class="divider" aria-hidden="true"></div>
-    <ul class="about-items">
-      {h.aboutItems.map((a) => (
-        <li>
-          <Icon name={a.icon} />
-          <div>
-            <h3>{a.title}</h3>
-            <p>{a.text}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
-    {Cv && (
-      <details class="more-box cv">
-        <summary>{o.cvMore}</summary>
-        <div class="prose"><Cv /></div>
-      </details>
-    )}
-  </section>
-
-  <!-- Competenze -->
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <h2 class="hero-title">
-        <span class="first">{h.heroLines[0]}</span><br />{h.heroLines[1]}<br />{h.heroLines[2]}
-      </h2>
-      <p class="lead">{h.lead}</p>
+    <div class="cred">
+      <ul class="wrap" aria-label={o.credentialsLabel}>
+        {o.credentials.map((x) => <li>{x}</li>)}
+      </ul>
     </div>
   </section>
-  <section class="skills" aria-label={h.skillsLabel}>
-    <ul class="wrap skill-row">
-      {h.skills.map((s) => (
-        <li class="skill">
-          <Icon name={s.icon} size="lg" chip={false} />
-          <h3 class="s-title">{s.title}</h3>
-          <p class="s-text">{s.meaning}</p>
-          <p class="proof">{s.proof}</p>
+
+  <!-- Cosa offro -->
+  <section id={id('offer')} class="wrap block" aria-labelledby="offer-title">
+    <h2 id="offer-title">{o.offerTitle}</h2>
+    <p class="section-lead">{o.offerLead}</p>
+    <div class="roles">
+      {roles.map((ro, i) => (
+        <article class="role">
+          <Icon name={ro.icon} tone={ro.tone} />
+          <h3>{ro.title}</h3>
+          <p>{ro.text}</p>
+          <p class="proof">{o.roleProofs[i]}</p>
+        </article>
+      ))}
+    </div>
+    <h3 class="sub">{c.collabTitle}</h3>
+    <ul class="collabs">
+      {c.collabs.map((x) => (
+        <li>
+          <Icon name={x.icon} size="sm" chip={false} />
+          <div>
+            <h4>{x.title}</h4>
+            <p>{x.text}</p>
+            <a href={mailto(x.subject)}>{x.action}&nbsp;→</a>
+          </div>
         </li>
       ))}
     </ul>
   </section>
 
   <!-- Progetti -->
-  <section id={id('projects')} class="wrap block" aria-labelledby="projects-title">
-    <p class="eyebrow">{o.projectsEyebrow}</p>
-    <h2 id="projects-title">{o.projectsTitle}</h2>
-    <figure class="quote-small">
-      <blockquote><p>“{tr.projects.quote}”</p></blockquote>
-      <figcaption>— {tr.projects.quoteAuthor}</figcaption>
-    </figure>
-    <div class="plist">
-      {projects.map(({ e, Content }) => (
-        <article class="project" id={e.id.split('/')[1]}>
-          <Icon name={e.data.icon} tone={e.data.tone} />
-          <div class="p-main">
+  <section id={id('projects')} class="tint" aria-labelledby="projects-title">
+    <div class="wrap block">
+      <h2 id="projects-title">{o.projectsTitle}</h2>
+      <div class="pgrid">
+        {main.map(({ e, Content }) => (
+          <article class="pcard" id={slug(e.id)}>
+            <Icon name={e.data.icon} tone={e.data.tone} />
             <p class="p-kicker">{e.data.kicker}</p>
             <h3>{e.data.title}</h3>
             <p class="p-meta">{e.data.role} · {e.data.period}</p>
-            <ul class="tags" aria-label={tr.projects.areasLabel}>
-              {e.data.areas.map((a) => <li class="tag">{tr.projects.areaNames[a]}</li>)}
-            </ul>
-            <details class="more-box">
-              <summary>{o.projectMore}</summary>
-              <div class="prose p-body"><Content /></div>
-            </details>
-            {(e.data.link || e.data.links) && (
-              <p class="p-links">
-                {e.data.link && <a href={e.data.link.url}>{e.data.link.label}&nbsp;→</a>}
-                {e.data.links?.map((l) => <a href={l.url}>{l.label}&nbsp;→</a>)}
-              </p>
-            )}
-          </div>
-        </article>
-      ))}
+            <div class="p-foot">
+              {(e.data.link || e.data.links) && (
+                <p class="p-links">
+                  {e.data.link && <a href={e.data.link.url}>{e.data.link.label}&nbsp;→</a>}
+                  {e.data.links?.map((l) => <a href={l.url}>{l.label}&nbsp;→</a>)}
+                </p>
+              )}
+              <details class="more-box">
+                <summary>{o.projectMore}</summary>
+                <div class="prose p-body"><Content /></div>
+              </details>
+            </div>
+          </article>
+        ))}
+      </div>
+      {others.length > 0 && (
+        <div class="others">
+          <h3 class="sub">{o.otherTitle}</h3>
+          <ul>
+            {others.map((e) => (
+              <li id={slug(e.id)}>
+                <strong>{e.data.title}</strong>
+                <span> · {e.data.role} · {e.data.period}</span>
+                {e.data.link && <> · <a href={e.data.link.url}>{e.data.link.label}</a></>}
+                {e.data.links?.map((l) => <> · <a href={l.url}>{l.label}</a></>)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   </section>
 
-  <!-- Visione -->
-  <section id={id('reflection')} class="vision" aria-labelledby="vision-title">
-    <div class="wrap">
-      <p class="eyebrow">{o.visionEyebrow}</p>
-      <h2 id="vision-title">{r.title}</h2>
-      {r.intro.map((p) => <p class="lead">{p}</p>)}
-      <p class="big-quote">“{h.quote}”</p>
-
-      <h3 class="v-sub">{r.principles.title}</h3>
-      <p class="v-lead">{r.principles.lead}</p>
-      <ol class="principles">
-        {r.principles.items.map((it, i) => (
-          <li>
-            <Icon name={it.icon} tone={it.tone} size="sm" />
-            <div>
-              <h4><span class="n">{i + 1}.</span> {it.title}</h4>
-              <p>{it.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <h3 class="v-sub">{r.practice.title}</h3>
-      <p class="v-lead">{r.practice.text}</p>
-      <div class="roles">
-        {r.practice.roles.map((ro) => (
-          <div class="role">
-            <Icon name={ro.icon} tone={ro.tone} size="sm" />
-            <div>
-              <h4>{ro.title}</h4>
-              <p>{ro.text}</p>
-            </div>
+  <!-- Come lavoro -->
+  <section id={id('principles')} class="wrap block" aria-labelledby="principles-title">
+    <h2 id="principles-title">{o.principlesTitle}</h2>
+    <p class="section-lead">{o.principlesLead}</p>
+    <ol class="principles">
+      {o.principles.map((it) => (
+        <li>
+          <Icon name={it.icon} size="sm" />
+          <div>
+            <h3>{it.title}</h3>
+            <p>{it.text}</p>
           </div>
-        ))}
-      </div>
-
-      <details class="more-box">
-        <summary>{o.featuresMore}</summary>
-        <div class="features-box">
-          <p>{r.features.lead}</p>
-          <ul class="features">
-            {r.features.items.map((it) => <li><strong>{it.title}.</strong> {it.text}</li>)}
-          </ul>
-          <p>{r.features.ai}</p>
-        </div>
-      </details>
-      <details class="more-box">
-        <summary>{o.refsMore}</summary>
-        <ul class="refs">{references.map((ref) => <li lang="en">{ref.text}</li>)}</ul>
-      </details>
+        </li>
+      ))}
+    </ol>
+    <div class="vision-row">
+      <p class="quote">“{h.quote}”</p>
+      <a class="button ghost" href={routes.reflection[lang]}>{o.visionLink}&nbsp;→</a>
     </div>
   </section>
 
   <!-- Contatti -->
   <section id={id('contact')} class="contact" aria-labelledby="contact-title">
     <div class="wrap">
-      <p class="eyebrow">{o.contactEyebrow}</p>
       <div class="c-inner">
         <div class="c-text">
           <h2 id="contact-title">{tr.cta.title}</h2>
@@ -189,19 +167,6 @@ const id = (k: keyof typeof sections) => sections[k][lang];
           <a class="button light" href={mailto(tr.cta.emailSubject)}>{tr.cta.email}</a>
           <a class="button outline" href={site.linkedin}>LinkedIn</a>
         </p>
-      </div>
-      <div class="collabs">
-        <h3>{c.collabTitle}</h3>
-        <ul>
-          {c.collabs.map((x) => (
-            <li>
-              <a href={mailto(x.subject)}>
-                <Icon name={x.icon} size="sm" chip={false} />
-                <span>{x.title}<span class="arrow" aria-hidden="true">&nbsp;→</span></span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
       <dl class="details">
         <div><dt>{c.emailLabel}</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
@@ -215,124 +180,82 @@ const id = (k: keyof typeof sections) => sections[k][lang];
 
 <style>
   section[id] { scroll-margin-top: 1rem; }
-  @media (min-width: 900px) { section[id] { scroll-margin-top: 5.5rem; } }
-  .block { padding-block: clamp(3.5rem, 7vw, 5.5rem); }
+  @media (min-width: 900px) { section[id] { scroll-margin-top: 5rem; } }
+  .block { padding-block: clamp(3.5rem, 7vw, 5rem); }
+  .tint { background: var(--surface); border-block: 1px solid var(--line); }
+  .section-lead { color: var(--ink-soft); font-size: 1.15rem; margin-bottom: 2rem; }
+  .sub { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin: 3rem 0 1.25rem; }
+  .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0; }
 
-  /* Chi sono */
-  .about { display: flex; gap: 2.5rem 4rem; flex-wrap: wrap; }
-  .about-main { flex: 1 1 26rem; display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap; }
-  .about-main > div { flex: 1 1 18rem; }
-  .portrait { width: 10rem; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
-  .about h1 { margin: 0; font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.75rem); line-height: 1.15; }
-  .subtitle { color: var(--accent); font-size: 1.3rem; font-weight: 500; line-height: 1.35; margin: 0.9rem 0 1rem; }
-  .divider { width: 1px; background: var(--line); }
-  @media (max-width: 900px) { .divider { display: none; } }
-  .about-items { flex: 1 1 26rem; list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; align-content: start; }
-  .about-items li { display: flex; gap: 1.1rem; align-items: flex-start; }
-  .about-items h3 { margin: 0.3rem 0 0.35rem; }
-  .about-items p { margin: 0; color: var(--ink-soft); font-size: 1rem; line-height: 1.55; }
-  .cv { flex: 1 1 100%; }
-  /* nel curriculum completo il primo paragrafo ripete l'introduzione e l'ultimo rimanda ad altre pagine */
-  .cv .prose > :global(p:first-child), .cv .prose > :global(p:last-child) { display: none; }
-
-  /* Riquadri che si aprono */
-  .more-box { margin-top: 1.25rem; border-top: 1px solid var(--line); }
-  .more-box summary {
-    cursor: pointer; list-style: none; padding-block: 0.9rem; font-weight: 600; color: var(--accent);
-    display: flex; align-items: center; gap: 0.6rem;
-  }
-  .more-box summary::-webkit-details-marker { display: none; }
-  .more-box summary::before {
-    content: ''; width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
-    transform: rotate(-45deg); transition: transform 0.15s; flex: none;
-  }
-  .more-box[open] summary::before { transform: rotate(45deg); }
-  .more-box summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-  .more-box > :not(summary) { padding-bottom: 1.25rem; }
-
-  /* Competenze */
-  .hero { border-top: 1px solid var(--line); }
-  .hero-inner { padding-block: clamp(3.5rem, 7vw, 5rem) clamp(2.5rem, 5vw, 3.5rem); }
-  .hero-title { max-width: 22ch; margin-bottom: 1.5rem; font-size: clamp(2.3rem, 1.6rem + 3vw, 4rem); line-height: 1.05; }
-  .first { color: var(--accent); }
-  .hero .lead { color: var(--ink); max-width: 36rem; font-size: 1.25rem; line-height: 1.5; margin-bottom: 0; }
-  .skills { border-block: 1px solid var(--line); background: var(--surface); }
-  .skill-row { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .skill { display: flex; flex-direction: column; gap: 0.55rem; padding: 2rem 1.5rem 2.25rem; border-right: 1px solid var(--line); }
-  .skill:first-child { padding-left: 0; }
-  .skill:last-child { border-right: 0; padding-right: 0; }
-  @media (max-width: 900px) {
-    .skill-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .skill, .skill:first-child, .skill:last-child { padding: 1.75rem 1rem; }
-    .skill:nth-child(2n) { border-right: 0; }
-    .skill:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  }
+  /* Presentazione */
+  .intro-inner { display: flex; gap: 2rem 3rem; align-items: center; flex-wrap: wrap; padding-block: clamp(3rem, 7vw, 5rem); }
+  .portrait { width: 11rem; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+  .intro-text { flex: 1 1 28rem; }
+  .intro h1 { margin: 0 0 0.75rem; font-size: clamp(2.6rem, 1.8rem + 3vw, 4.25rem); }
+  .headline { font-family: var(--font-serif); color: var(--accent); font-size: clamp(1.4rem, 1.15rem + 1vw, 1.9rem); line-height: 1.25; max-width: 30ch; margin: 0 0 1rem; }
+  .intro-lead { color: var(--ink-soft); font-size: 1.15rem; max-width: 52ch; margin-bottom: 1.5rem; }
+  .cred { border-block: 1px solid var(--line); background: var(--surface); }
+  .cred ul { list-style: none; margin: 0 auto; padding: 1rem 0; display: flex; flex-wrap: wrap; gap: 0.4rem 0; font-size: 0.98rem; font-weight: 500; color: var(--accent); }
+  .cred li:not(:last-child)::after { content: '·'; margin-inline: 0.9rem; color: var(--ink-soft); }
   @media (max-width: 560px) {
-    .skill-row { grid-template-columns: minmax(0, 1fr); }
-    .skill { border-right: 0 !important; border-bottom: 1px solid var(--line); padding-inline: 0 !important; }
-    .skill:last-child { border-bottom: 0; }
+    .cred ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; }
+    .cred li::after { content: none !important; }
   }
-  .s-title { font-family: var(--font); font-size: 1.1rem; font-weight: 600; margin: 0.35rem 0 0; }
-  .s-text { margin: 0; font-size: 0.98rem; line-height: 1.55; color: var(--ink-soft); }
-  .proof { margin: auto 0 0; padding-top: 0.75rem; min-height: 3.6rem; border-top: 1px solid var(--line); font-size: 0.9rem; font-weight: 500; color: var(--accent); }
+
+  /* Cosa offro */
+  .roles { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .role { background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 1.6rem; display: flex; flex-direction: column; }
+  .role h3 { margin: 1rem 0 0.5rem; font-size: 1.25rem; }
+  .role p { color: var(--ink-soft); margin: 0; }
+  .role .proof { margin-top: auto; padding-top: 1rem; margin-block-start: 1.25rem; border-top: 1px solid var(--line); color: var(--accent); font-weight: 500; font-size: 0.95rem; }
+  .collabs { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .collabs li { display: flex; gap: 0.8rem; align-items: flex-start; }
+  .collabs :global(.icon) { margin-top: 0.2rem; flex: none; }
+  .collabs h4 { margin: 0 0 0.3rem; font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
+  .collabs p { margin: 0 0 0.4rem; color: var(--ink-soft); font-size: 0.98rem; line-height: 1.5; }
+  .collabs a { font-weight: 600; font-size: 0.98rem; }
 
   /* Progetti */
-  .quote-small { margin: 0 0 2.5rem; max-width: 44rem; padding-left: 1.25rem; border-left: 2px solid var(--accent); }
-  .quote-small blockquote { margin: 0; }
-  .quote-small p { margin: 0; font-family: var(--font-serif); font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); line-height: 1.35; }
-  .quote-small figcaption { margin-top: 0.6rem; font-size: 0.95rem; color: var(--ink-soft); }
-  .plist { display: grid; gap: 0 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); }
-  .project { display: flex; gap: 1.1rem; align-items: flex-start; padding-block: 1.75rem 0.5rem; border-top: 1px solid var(--line); }
-  .p-main { flex: 1; min-width: 0; }
-  .p-kicker { margin: 0.2rem 0 0.2rem; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; color: var(--accent); }
-  .project h3 { margin: 0 0 0.35rem; font-size: 1.3rem; }
-  .p-meta { margin: 0; color: var(--ink-soft); font-size: 0.98rem; }
-  .tags { list-style: none; padding: 0; margin: 0.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .tag { font-size: 0.8rem; font-weight: 600; padding: 0.15rem 0.65rem; border-radius: 999px; background: var(--green-bg); color: var(--green); }
-  .project .more-box { margin-top: 1rem; }
-  .p-body :global(h3) { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin: 1.2rem 0 0.3rem; }
+  .pgrid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); margin-top: 1.5rem; }
+  .pcard { background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 1.6rem 1.6rem 0.5rem; display: flex; flex-direction: column; }
+  .p-kicker { margin: 1rem 0 0.3rem; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; color: var(--accent); }
+  .pcard h3 { margin: 0 0 0.4rem; font-size: 1.25rem; }
+  .p-meta { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+  .p-foot { margin-top: auto; padding-top: 1rem; }
+  .p-links { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; margin: 0 0 0.25rem; font-weight: 500; }
+  .p-body :global(h3) { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin: 1.1rem 0 0.3rem; }
   .p-body :global(h3:first-child) { margin-top: 0.2rem; }
-  .p-body :global(p), .p-body :global(li) { font-size: 1rem; }
-  .p-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0 0 1rem; font-weight: 500; }
+  .p-body :global(p), .p-body :global(li) { font-size: 0.98rem; }
+  .others ul { list-style: none; margin: 0; padding: 0; }
+  .others li { padding-block: 0.7rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 1rem; }
+  .others strong { color: var(--ink); font-weight: 600; }
 
-  /* Visione */
-  .vision { background: var(--surface); border-block: 1px solid var(--line); padding-block: clamp(3.5rem, 7vw, 5.5rem); }
-  .vision h2 { max-width: 24ch; }
-  .big-quote { font-family: var(--font-serif); font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); line-height: 1.3; max-width: 44rem; margin: 2rem 0 0; padding-left: 1.25rem; border-left: 2px solid var(--accent); }
-  .v-sub { font-family: var(--font-serif); font-weight: 400; font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.8rem); margin: 3rem 0 0.5rem; }
-  .v-lead { color: var(--ink-soft); }
-  .principles { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 1.4rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
-  .principles li, .role { display: flex; gap: 0.9rem; align-items: flex-start; }
-  .principles h4, .role h4 { margin: 0.1rem 0 0.25rem; font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
-  .principles p, .role p { margin: 0; color: var(--ink-soft); font-size: 0.98rem; line-height: 1.5; }
-  .n { color: var(--ink-soft); font-weight: 500; }
-  .roles { display: grid; gap: 1.4rem 3rem; margin: 1.5rem 0 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
-  .features { padding-left: 1.2rem; max-width: 70ch; }
-  .features li { margin-bottom: 0.5rem; color: var(--ink-soft); }
-  .features strong { color: var(--ink); font-weight: 600; }
-  .features-box p { color: var(--ink-soft); }
-  .refs { padding-left: 1.2rem; color: var(--ink-soft); font-size: 0.95rem; max-width: 80ch; }
-  .refs li { margin-bottom: 0.4rem; }
+  .more-box { border-top: 1px solid var(--line); margin-top: 0.75rem; }
+  .more-box summary { cursor: pointer; list-style: none; padding-block: 0.85rem; font-weight: 600; color: var(--accent); display: flex; align-items: center; gap: 0.6rem; font-size: 0.98rem; }
+  .more-box summary::-webkit-details-marker { display: none; }
+  .more-box summary::before { content: ''; width: 0.45rem; height: 0.45rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.15s; flex: none; }
+  .more-box[open] summary::before { transform: rotate(45deg); }
+  .more-box summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .more-box > div { padding-bottom: 1rem; }
+
+  /* Come lavoro */
+  .principles { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.5rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .principles li { display: flex; gap: 0.9rem; align-items: flex-start; }
+  .principles h3 { margin: 0.1rem 0 0.3rem; font-size: 1.05rem; }
+  .principles p { margin: 0; color: var(--ink-soft); font-size: 0.98rem; line-height: 1.5; }
+  .vision-row { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; }
+  .quote { font-family: var(--font-serif); font-size: clamp(1.4rem, 1.2rem + 0.9vw, 1.9rem); line-height: 1.3; max-width: 40rem; margin: 0; }
 
   /* Contatti */
   .contact { background: #2E5A3A; color: #F4F3EE; padding-block: clamp(3.5rem, 7vw, 5rem); }
-  .contact .eyebrow { color: #C9D6C3; }
   .c-inner { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: flex-end; justify-content: space-between; }
   .c-text { max-width: 44rem; }
   .contact h2 { color: #fff; margin-bottom: 0.75rem; }
   .c-text p { color: #DCE6D8; font-size: 1.1rem; margin-bottom: 0.6rem; }
-  .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0; }
   .button.light { background: #fff; color: #2E5A3A; border-color: #fff; }
   .button.outline { background: transparent; color: #fff; border-color: #fff; }
   .button.outline:hover { background: rgba(255, 255, 255, 0.1); filter: none; }
-  .collabs { margin-top: 2.25rem; padding-top: 1.75rem; border-top: 1px solid rgba(255, 255, 255, 0.22); }
-  .collabs h3 { color: #C9D6C3; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 1rem; }
-  .collabs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem 2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-  .collabs a { display: flex; align-items: flex-start; gap: 0.7rem; color: #fff; text-decoration: none; font-weight: 500; padding-block: 0.4rem; }
-  .collabs a:hover span { text-decoration: underline; text-underline-offset: 0.2em; }
-  .collabs a :global(.icon) { color: #C9D6C3; margin-top: 0.2rem; }
-  .arrow { color: #C9D6C3; }
-  .details { margin: 2rem 0 0; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.22); display: grid; gap: 0.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); font-size: 0.98rem; }
+  .details { margin: 2rem 0 0; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.22); display: grid; gap: 0.75rem 2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); font-size: 0.98rem; }
   .details dt { color: #C9D6C3; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
   .details dd { margin: 0.2rem 0 0; color: #F4F3EE; overflow-wrap: anywhere; }
   .details a { color: #fff; }

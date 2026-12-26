@@ -19,7 +19,7 @@ const { Content } = await render(entry);
 const found = import.meta.glob<{ default: ImageMetadata }>('../../assets/luigi.{jpg,jpeg,png,webp}', { eager: true });
 const photo = Object.values(found)[0]?.default;
 ---
-<Base lang={lang} pageKey="about" title={tr.about.seoTitle} description={tr.about.description}>
+<Base lang={lang} pageKey="about" noindex title={tr.about.seoTitle} description={tr.about.description}>
   <div class="wrap page-head">
     <h1>{tr.about.title}</h1>
   </div>

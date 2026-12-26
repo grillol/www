@@ -13,7 +13,7 @@ const entries = (await getCollection('projects', (e) => e.id.startsWith(`${lang}
   .sort((a, b) => a.data.order - b.data.order);
 const items = await Promise.all(entries.map(async (e) => ({ e, Content: (await render(e)).Content })));
 ---
-<Base lang={lang} pageKey="projects" title={tr.projects.seoTitle} description={tr.projects.description}>
+<Base lang={lang} pageKey="projects" noindex title={tr.projects.seoTitle} description={tr.projects.description}>
   <div class="wrap page-head">
     <h1>{tr.projects.title}</h1>
     <figure class="quote">

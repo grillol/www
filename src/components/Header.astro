@@ -13,9 +13,10 @@ const switchHref = pageKey ? routes[pageKey][other] : routes.home[other];
     <a class="brand" href={routes.home[lang]}>Luigi Grillo</a>
     <nav aria-label={tr.menu}>
       <ul>
-        {sectionKeys.map((key) => (
+        {sectionKeys.filter((k) => k !== 'contact').map((key) => (
           <li><a href={sectionHref(key, lang)}>{tr.one.nav[key]}</a></li>
         ))}
+        <li><a href={routes.reflection[lang]} aria-current={Astro.url.pathname === routes.reflection[lang] ? 'page' : undefined}>{tr.nav.reflection}</a></li>
         <li>
           <a class="lang" href={switchHref} hreflang={t(other).htmlLang} lang={t(other).htmlLang} title={tr.switchLabel}>{other.toUpperCase()}</a>
         </li>
