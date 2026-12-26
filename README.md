@@ -39,19 +39,19 @@ Dalla cartella `sitoWeb`:
 
 ## Pubblicazione sulla VPS (Git)
 
-Sulla VPS il sito è servito dal container Apache/PHP già esistente (`~/luigigrillo.com`, container `luigigrillo_r`), che serve la cartella `~/luigigrillo.com/web`. Lì restano anche `r/` (Dolibarr) e `qr/`, che non fanno parte di questo repository. Reverse proxy e container non cambiano.
+Sulla VPS il sito è servito dal container Apache/PHP già esistente (`~/luigigrillo.com`, container `luigigrillo_r`), che serve la cartella `~/luigigrillo.com/web`. Lì restano anche `r/` (Dolibarr) e `qr/`, che non fanno parte di questo repository. Reverse proxy e container non cambiano. Il repository sta accanto a `web/`, in `~/luigigrillo.com/sorgenti` (fuori da `web/`, quindi non è pubblico).
 
 Una volta sola, sulla VPS:
 
 ```bash
-git clone git@github.com:grillol/www.git ~/luigigrillo-src
+git clone git@github.com:grillol/www.git ~/luigigrillo.com/sorgenti
 ```
 
 A ogni aggiornamento: sul PC `git push`, poi sulla VPS
 
 ```bash
-cd ~/luigigrillo-src && sh deploy/aggiorna.sh --dry-run   # facoltativo: mostra cosa cambierebbe
-cd ~/luigigrillo-src && sh deploy/aggiorna.sh
+cd ~/luigigrillo.com/sorgenti && sh deploy/aggiorna.sh --dry-run   # facoltativo: mostra cosa cambierebbe
+cd ~/luigigrillo.com/sorgenti && sh deploy/aggiorna.sh
 ```
 
 Lo script scarica le modifiche, fa la build in un container Node temporaneo (non serve Node sulla VPS) e copia il risultato in `web/` con `rsync --delete`, senza mai toccare `r/` e `qr/`. Per proteggere altre cartelle: `KEEP="r qr altra" sh deploy/aggiorna.sh`.

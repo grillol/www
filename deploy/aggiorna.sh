@@ -1,6 +1,7 @@
 #!/bin/sh
 # Aggiorna luigigrillo.com sulla VPS: scarica da GitHub, fa la build e copia il sito
-# nella cartella servita dal container Apache (~/luigigrillo.com/web).
+# nella cartella servita dal container Apache. Il repository sta in
+# ~/luigigrillo.com/sorgenti, il sito pubblicato in ~/luigigrillo.com/web.
 # Le cartelle elencate in KEEP (Dolibarr in r/, le pagine in qr/) non vengono mai toccate.
 #
 # Uso, dalla cartella del repository:
@@ -8,10 +9,11 @@
 #   sh deploy/aggiorna.sh              # aggiorna davvero
 set -eu
 
-WEB="${WEB:-$HOME/luigigrillo.com/web}"   # cartella montata in /var/www/html
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+WEB="${WEB:-$(dirname "$REPO")/web}"     # cartella accanto al repository, montata in /var/www/html
 KEEP="${KEEP:-r qr}"                       # cartelle di web/ da non toccare
 
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
+test -d "$WEB" || { echo "Non trovo la cartella del sito: $WEB"; exit 1; }
 cd "$REPO"
 
 echo "1/3 Scarico gli aggiornamenti da GitHub..."
