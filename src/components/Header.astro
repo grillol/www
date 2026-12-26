@@ -1,5 +1,5 @@
 ---
-import { navKeys, routes, type Lang, type PageKey } from '../i18n/routes';
+import { routes, sectionHref, sectionKeys, type Lang, type PageKey } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
 interface Props { lang: Lang; pageKey?: PageKey }
@@ -7,23 +7,20 @@ const { lang, pageKey } = Astro.props;
 const tr = t(lang);
 const other: Lang = lang === 'it' ? 'en' : 'it';
 const switchHref = pageKey ? routes[pageKey][other] : routes.home[other];
-const current = Astro.url.pathname;
 ---
 <header class="site-header">
   <div class="wrap bar">
     <a class="brand" href={routes.home[lang]}>Luigi Grillo</a>
     <nav aria-label={tr.menu}>
       <ul>
-        {navKeys.map((key) => (
-          <li>
-            <a href={routes[key][lang]} aria-current={current === routes[key][lang] ? 'page' : undefined}>{tr.nav[key]}</a>
-          </li>
+        {sectionKeys.map((key) => (
+          <li><a href={sectionHref(key, lang)}>{tr.one.nav[key]}</a></li>
         ))}
         <li>
           <a class="lang" href={switchHref} hreflang={t(other).htmlLang} lang={t(other).htmlLang} title={tr.switchLabel}>{other.toUpperCase()}</a>
         </li>
         <li>
-          <a class="button nav-cta" href={routes.contact[lang]}>{tr.cta.navButton}</a>
+          <a class="button nav-cta" href={sectionHref('contact', lang)}>{tr.cta.navButton}</a>
         </li>
       </ul>
     </nav>
@@ -31,7 +28,8 @@ const current = Astro.url.pathname;
 </header>
 
 <style>
-  .site-header { border-bottom: 1px solid var(--line); }
+  .site-header { border-bottom: 1px solid var(--line); background: var(--bg); }
+  @media (min-width: 900px) { .site-header { position: sticky; top: 0; z-index: 5; } }
   .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; padding-block: 1.1rem; }
   .brand { font-family: var(--font-serif); font-size: 1.85rem; color: var(--accent); text-decoration: none; line-height: 1; }
   ul { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.6rem; margin: 0; padding: 0; }

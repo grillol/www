@@ -1,5 +1,5 @@
 ---
-import { navKeys, routes, site, type Lang } from '../i18n/routes';
+import { routes, sectionHref, sectionKeys, site, type Lang } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
 interface Props { lang: Lang }
@@ -12,7 +12,7 @@ const year = new Date().getFullYear();
     <a class="brand" href={routes.home[lang]}>Luigi Grillo</a>
     <nav aria-label={lang === 'it' ? 'Menu nel piè di pagina' : 'Footer menu'}>
       <ul>
-        {navKeys.map((key) => <li><a href={routes[key][lang]}>{tr.nav[key]}</a></li>)}
+        {sectionKeys.map((key) => <li><a href={sectionHref(key, lang)}>{tr.one.nav[key]}</a></li>)}
         <li><a class="soft" href={routes.privacy[lang]}>{tr.nav.privacy}</a></li>
       </ul>
     </nav>

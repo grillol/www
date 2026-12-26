@@ -13,6 +13,17 @@ export const routes: Record<PageKey, Record<Lang, string>> = {
 
 export const navKeys: PageKey[] = ['about', 'reflection', 'projects', 'contact'];
 
+// Versione a pagina unica: le voci del menu portano alle sezioni della home.
+export type SectionKey = 'about' | 'projects' | 'reflection' | 'contact';
+export const sectionKeys: SectionKey[] = ['about', 'projects', 'reflection', 'contact'];
+export const sections: Record<SectionKey, Record<Lang, string>> = {
+  about: { it: 'chi-sono', en: 'about' },
+  projects: { it: 'progetti', en: 'projects' },
+  reflection: { it: 'visione', en: 'vision' },
+  contact: { it: 'contatti', en: 'contact' },
+};
+export const sectionHref = (key: SectionKey, lang: Lang) => `${routes.home[lang]}#${sections[key][lang]}`;
+
 export const site = {
   name: 'Luigi Grillo',
   email: 'luigi.grillo@dolifarm.com',
