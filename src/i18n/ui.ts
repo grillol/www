@@ -419,9 +419,9 @@ export const ui = {
     },
     cta: {
       title: 'Colaboremos',
-      text: '¿Estás preparando un proyecto de investigación e innovación, una nueva iniciativa digital o un proceso de transición agroecológica?',
+      text: '¿Está preparando un proyecto de investigación e innovación, una nueva iniciativa digital o un proceso de transición agroecológica?',
       navButton: 'Colaboremos',
-      email: 'Propón una colaboración',
+      email: 'Proponga una colaboración',
       emailSubject: 'Propuesta de colaboración',
       linkedin: 'LinkedIn',
     },
@@ -430,7 +430,7 @@ export const ui = {
       photoAlt: 'Luigi Grillo',
       heroLines: ['Innovación digital.', 'Investigación aplicada.', 'Diseño participativo.'],
       lead: 'Conecto personas, investigación y tecnología para convertir las ideas en innovación concreta. Mi especialización es la transición agroecológica.',
-      primaryCta: 'Descubre mi trabajo',
+      primaryCta: 'Descubra mi trabajo',
       skillsLabel: 'Competencias',
       meaningLabel: 'Qué significa',
       skills: [
@@ -481,14 +481,14 @@ export const ui = {
     contact: {
       title: 'Contacto y colaboraciones',
       seoTitle: 'Contacto y colaboraciones',
-      description: 'Colabora con Luigi Grillo en proyectos de investigación e innovación, alianzas europeas o nuevas iniciativas. Con base en Bruselas.',
+      description: 'Colabore con Luigi Grillo en proyectos de investigación e innovación, alianzas europeas o nuevas iniciativas. Con base en Bruselas.',
       lead: 'Estoy disponible para colaborar en proyectos, alianzas y actividades profesionales. Lo más sencillo es un correo con un par de líneas sobre el contexto. Respondo en italiano, inglés o francés.',
       collabTitle: 'Con quién colaboro',
       collabs: [
         { icon: 'globe', tone: 'teal', title: 'Alianzas y consorcios europeos', text: 'Proyectos de investigación e innovación: componente digital, experimentación, participación de los actores.', subject: 'Colaboración en un proyecto europeo', action: 'Hablemos del proyecto' },
-        { icon: 'graduation-cap', tone: 'ochre', title: 'Universidades y centros de investigación', text: 'Investigación aplicada, experimentación en el campo, puente entre investigación y práctica.', subject: 'Proyecto de investigación', action: 'Propón una investigación' },
-        { icon: 'map', tone: 'green', title: 'Organizaciones territoriales y cooperativas', text: 'Herramientas digitales adecuadas, diseñadas con quienes las usan, y formación.', subject: 'Nueva iniciativa', action: 'Presenta la iniciativa' },
-        { icon: 'building-2', tone: 'clay', title: 'Empresas y profesionales', text: 'Innovación y transformación digital, sistemas de gestión, procesos participativos.', subject: 'Solicitud de colaboración', action: 'Escríbeme' },
+        { icon: 'graduation-cap', tone: 'ochre', title: 'Universidades y centros de investigación', text: 'Investigación aplicada, experimentación en el campo, puente entre investigación y práctica.', subject: 'Proyecto de investigación', action: 'Proponga una investigación' },
+        { icon: 'map', tone: 'green', title: 'Organizaciones territoriales y cooperativas', text: 'Herramientas digitales adecuadas, diseñadas con quienes las usan, y formación.', subject: 'Nueva iniciativa', action: 'Presente la iniciativa' },
+        { icon: 'building-2', tone: 'clay', title: 'Empresas y profesionales', text: 'Innovación y transformación digital, sistemas de gestión, procesos participativos.', subject: 'Solicitud de colaboración', action: 'Escríbame' },
       ],
       detailsTitle: 'Datos de contacto',
       emailLabel: 'Correo',
@@ -527,7 +527,7 @@ export const ui = {
       ],
       visionLink: 'Mi visión de las tecnologías digitales',
     },
-    notFound: { title: 'Página no encontrada', text: 'La página que buscas no existe o ha sido trasladada.', home: 'Volver al inicio' },
+    notFound: { title: 'Página no encontrada', text: 'La página que busca no existe o ha sido trasladada.', home: 'Volver al inicio' },
   },
 } as const;
 
