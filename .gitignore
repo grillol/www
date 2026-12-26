@@ -4,3 +4,4 @@ dist/
 deploy/site.tgz
 .env
 deploy/deploy.config.ps1
+extra/

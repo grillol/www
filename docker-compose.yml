@@ -1,0 +1,46 @@
+# luigigrillo.com sulla VPS.
+# Prima installazione e aggiornamenti:
+#   git pull && docker compose up -d --build
+#
+# Il reverse proxy già presente raggiunge il container sulla rete "proxy_net"
+# con il nome luigigrillo_apache, porta 80, come il vecchio sito in PHP/Apache.
+#
+# Le cartelle /qr/ e /r/ del vecchio sito stanno in ./extra (esclusa da Git):
+#   cp -a ~/luigigrillo.com/web/qr ~/luigigrillo.com/web/r ~/luigigrillo-astro/extra/
+
+services:
+  web:
+    build: .
+    image: luigigrillo-web
+    container_name: luigigrillo_r
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    volumes:
+      # cartelle pubbliche del vecchio sito, fuori dal repository
+      - ./extra/qr:/usr/share/nginx/html/qr:ro
+      - ./extra/r:/usr/share/nginx/html/r:ro
+    networks:
+      proxy_net:
+        aliases:
+          - luigigrillo_apache   # nome usato dal proxy: proxy_pass http://luigigrillo_apache:80
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.10'
+        reservations:
+          memory: 32M
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  proxy_net:
+    external: true

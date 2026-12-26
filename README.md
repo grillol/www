@@ -5,7 +5,7 @@ Sito personale statico, costruito con Astro 7. Italiano come lingua principale, 
 ## Requisiti
 
 - Node.js **22.23.4 o superiore** (consigliato Node.js 24 LTS). Astro 7 non funziona con Node.js 20.
-- Per pubblicare: accesso SSH alla VPS con chiave; `ssh`, `scp` e `tar` sono già inclusi in Windows 10/11.
+- Per pubblicare: Git sul PC; Git e Docker sulla VPS.
 
 ## Comandi
 
@@ -17,7 +17,6 @@ Dalla cartella `sitoWeb`:
 | `npm run dev` | Anteprima locale con aggiornamento automatico su http://localhost:4321 |
 | `npm run build` | Crea il sito finale in `dist/` |
 | `npm run preview` | Mostra in locale il sito di `dist/` |
-| `powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1` | Build e pubblicazione sulla VPS |
 
 ## Dove modificare i contenuti
 
@@ -38,18 +37,26 @@ Dalla cartella `sitoWeb`:
 
 **Anteprime di condivisione (LinkedIn):** `public/og-it.png` e `public/og-en.png`.
 
-## Pubblicazione sulla VPS (Docker)
+## Pubblicazione sulla VPS (Git + Docker)
+
+Il repository contiene `Dockerfile` e `docker-compose.yml`: la VPS scarica il codice da GitHub, fa la build dentro Docker (non serve Node sul server) e avvia un container nginx con solo i file statici. Le cartelle pubbliche `/qr/` e `/r/` del vecchio sito non sono nel repository: stanno in `extra/` sulla VPS e vengono montate nel container.
 
 Una volta sola, sulla VPS:
 
-1. Crea la cartella, per esempio `/opt/luigigrillo`, e copiaci `deploy/docker-compose.yml` e `deploy/nginx.conf`.
-2. In `docker-compose.yml` scegli come collegarlo al reverse proxy già presente (istruzioni nel file).
-3. `docker compose up -d`.
+```bash
+git clone https://github.com/grillol/www.git ~/luigigrillo-astro
+mkdir -p ~/luigigrillo-astro/extra
+cp -a ~/luigigrillo.com/web/qr ~/luigigrillo.com/web/r ~/luigigrillo-astro/extra/   # cartelle pubbliche del vecchio sito
+cd ~/luigigrillo-astro && docker compose build
+cd ~/luigigrillo.com && docker compose down      # ferma il vecchio sito
+cd ~/luigigrillo-astro && docker compose up -d
+```
 
-Sul PC:
+A ogni aggiornamento: sul PC `git push`, poi sulla VPS
 
-1. Copia `deploy/deploy.config.example.ps1` come `deploy/deploy.config.ps1` e scrivi server e cartella.
-2. Lancia `deploy\deploy.ps1`: fa la build, copia i file e sostituisce il sito in un colpo solo.
+```bash
+cd ~/luigigrillo-astro && git pull && docker compose up -d --build
+```
 
 Il container nginx serve solo file statici: imposta le intestazioni di sicurezza, la compressione, la pagina 404 e i reindirizzamenti dal vecchio sito (`index_en.html`, `index_fr.html`, `/dad`). HTTPS lo gestisce il reverse proxy.
 
