@@ -5,7 +5,7 @@ Sito personale statico, costruito con Astro 7. Italiano come lingua principale, 
 ## Requisiti
 
 - Node.js **22.23.4 o superiore** (consigliato Node.js 24 LTS). Astro 7 non funziona con Node.js 20.
-- Per pubblicare: Git sul PC; Git e Docker sulla VPS.
+- Per pubblicare: Git sul PC; Git, Docker e rsync sulla VPS.
 
 ## Comandi
 
@@ -37,28 +37,24 @@ Dalla cartella `sitoWeb`:
 
 **Anteprime di condivisione (LinkedIn):** `public/og-it.png` e `public/og-en.png`.
 
-## Pubblicazione sulla VPS (Git + Docker)
+## Pubblicazione sulla VPS (Git)
 
-Il repository contiene `Dockerfile` e `docker-compose.yml`: la VPS scarica il codice da GitHub, fa la build dentro Docker (non serve Node sul server) e avvia un container nginx con solo i file statici. Le cartelle pubbliche `/qr/` e `/r/` del vecchio sito non sono nel repository: stanno in `extra/` sulla VPS e vengono montate nel container.
+Sulla VPS il sito è servito dal container Apache/PHP già esistente (`~/luigigrillo.com`, container `luigigrillo_r`), che serve la cartella `~/luigigrillo.com/web`. Lì restano anche `r/` (Dolibarr) e `qr/`, che non fanno parte di questo repository. Reverse proxy e container non cambiano.
 
 Una volta sola, sulla VPS:
 
 ```bash
-git clone https://github.com/grillol/www.git ~/luigigrillo-astro
-mkdir -p ~/luigigrillo-astro/extra
-cp -a ~/luigigrillo.com/web/qr ~/luigigrillo.com/web/r ~/luigigrillo-astro/extra/   # cartelle pubbliche del vecchio sito
-cd ~/luigigrillo-astro && docker compose build
-cd ~/luigigrillo.com && docker compose down      # ferma il vecchio sito
-cd ~/luigigrillo-astro && docker compose up -d
+git clone git@github.com:grillol/www.git ~/luigigrillo-src
 ```
 
 A ogni aggiornamento: sul PC `git push`, poi sulla VPS
 
 ```bash
-cd ~/luigigrillo-astro && git pull && docker compose up -d --build
+cd ~/luigigrillo-src && sh deploy/aggiorna.sh --dry-run   # facoltativo: mostra cosa cambierebbe
+cd ~/luigigrillo-src && sh deploy/aggiorna.sh
 ```
 
-Il container nginx serve solo file statici: imposta le intestazioni di sicurezza, la compressione, la pagina 404 e i reindirizzamenti dal vecchio sito (`index_en.html`, `index_fr.html`, `/dad`). HTTPS lo gestisce il reverse proxy.
+Lo script scarica le modifiche, fa la build in un container Node temporaneo (non serve Node sulla VPS) e copia il risultato in `web/` con `rsync --delete`, senza mai toccare `r/` e `qr/`. Per proteggere altre cartelle: `KEEP="r qr altra" sh deploy/aggiorna.sh`.
 
 ## Regole sui contenuti (dicembre 2026)
 
