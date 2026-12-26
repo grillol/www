@@ -1,6 +1,6 @@
 # luigigrillo.com
 
-Sito personale statico, costruito con Astro 7. Italiano come lingua principale, inglese sotto `/en/`.
+Sito personale statico, costruito con Astro 7. Italiano come lingua principale; inglese, francese e spagnolo sotto `/en/`, `/fr/` e `/es/`. Le vecchie pagine Curriculum, Progetti e Contatti esistono solo in italiano e inglese e sono escluse dai motori di ricerca.
 
 ## Requisiti
 

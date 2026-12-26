@@ -18,10 +18,10 @@ const { lang, pageKey, title, description, noindex = false, personSchema = false
 const tr = t(lang);
 const fullTitle = title ? `${title} · ${tr.seoSuffix}` : tr.seoHome;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL(lang === 'it' ? '/og-it.png' : '/og-en.png', Astro.site).href;
+const ogImage = new URL(`/og-${lang}.png`, Astro.site).href;
 
 const alternates = pageKey
-  ? (Object.entries(routes[pageKey]) as [Lang, string][]).map(([l, path]) => ({
+  ? (Object.entries(routes[pageKey]) as [Lang, string][]).filter(([, path]) => path).map(([l, path]) => ({
       hreflang: t(l).htmlLang,
       href: new URL(path, Astro.site).href,
     }))

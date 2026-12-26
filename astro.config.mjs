@@ -10,12 +10,12 @@ export default defineConfig({
   build: { inlineStylesheets: 'never' },
   i18n: {
     defaultLocale: 'it',
-    locales: ['it', 'en'],
+    locales: ['it', 'en', 'fr', 'es'],
     routing: { prefixDefaultLocale: false },
   },
   integrations: [
     sitemap({
-      i18n: { defaultLocale: 'it', locales: { it: 'it-IT', en: 'en-GB' } },
+      i18n: { defaultLocale: 'it', locales: { it: 'it-IT', en: 'en-GB', fr: 'fr', es: 'es' } },
       // L'archivio "Osservo" resta fuori dalla sitemap e dai motori di ricerca
       filter: (page) => !/\/(archivio|progetti|curriculum|contatti|en\/projects|en\/cv|en\/contact)\//.test(page),
     }),

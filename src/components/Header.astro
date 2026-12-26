@@ -1,12 +1,15 @@
 ---
-import { routes, sectionHref, sectionKeys, type Lang, type PageKey } from '../i18n/routes';
+import { langs, routes, sectionHref, sectionKeys, type Lang, type PageKey } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
 interface Props { lang: Lang; pageKey?: PageKey }
 const { lang, pageKey } = Astro.props;
 const tr = t(lang);
-const other: Lang = lang === 'it' ? 'en' : 'it';
-const switchHref = pageKey ? routes[pageKey][other] : routes.home[other];
+// Lingue in cui esiste la pagina corrente (le altre portano alla home in quella lingua)
+const switches = langs.filter((l) => l !== lang).map((l) => ({
+  lang: l,
+  href: (pageKey && routes[pageKey][l]) || routes.home[l],
+}));
 ---
 <header class="site-header">
   <div class="wrap bar">
@@ -17,8 +20,10 @@ const switchHref = pageKey ? routes[pageKey][other] : routes.home[other];
           <li><a href={sectionHref(key, lang)}>{tr.one.nav[key]}</a></li>
         ))}
         <li><a href={routes.reflection[lang]} aria-current={Astro.url.pathname === routes.reflection[lang] ? 'page' : undefined}>{tr.nav.reflection}</a></li>
-        <li>
-          <a class="lang" href={switchHref} hreflang={t(other).htmlLang} lang={t(other).htmlLang} title={tr.switchLabel}>{other.toUpperCase()}</a>
+        <li class="langs">
+          {switches.map((sw) => (
+            <a class="lang" href={sw.href} hreflang={t(sw.lang).htmlLang} lang={t(sw.lang).htmlLang} title={t(sw.lang).switchLabel}>{sw.lang.toUpperCase()}</a>
+          ))}
         </li>
         <li>
           <a class="button nav-cta" href={sectionHref('contact', lang)}>{tr.cta.navButton}</a>
@@ -37,6 +42,7 @@ const switchHref = pageKey ? routes[pageKey][other] : routes.home[other];
   nav a:not(.button) { color: var(--ink); text-decoration: none; font-size: 0.98rem; padding-block: 0.3rem; }
   nav a:not(.button):hover { color: var(--accent); }
   nav a[aria-current='page'] { color: var(--accent); box-shadow: inset 0 -1.5px 0 var(--accent); }
+  .langs { display: flex; gap: 0.7rem; }
   .lang { color: var(--ink-soft) !important; font-size: 0.88rem !important; letter-spacing: 0.04em; }
   .nav-cta { padding: 0.6rem 1.2rem; font-size: 0.95rem; }
 </style>
