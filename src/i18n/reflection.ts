@@ -55,7 +55,7 @@ export const reflection: Record<Lang, Reflection> = {
       title: 'Principi fondamentali su cui baso la mia visione',
       lead: 'Ispirandomi all’agroecologia, credo che i seguenti principi possano guidare lo sviluppo della tecnologia in tutti gli ambiti in cui si cercano sostenibilità e rispetto per l’evoluzione umana.',
       items: [
-        { icon: 'users', tone: 'green', title: 'Coinvolgere utenti diversi', text: 'Chi è incluso, e quali bisogni o punti di vista restano fuori?' },
+        { icon: 'users', tone: 'green', title: 'Coinvolgere utenti diversi', text: 'Chi è incluso e quali bisogni o punti di vista invece vengono esclusi?' },
         { icon: 'accessibility', tone: 'teal', title: 'Ampliare l’accesso', text: 'Lo strumento è economico, accessibile, comprensibile e disponibile per persone con capacità e risorse diverse?' },
         { icon: 'handshake', tone: 'clay', title: 'Co-creare conoscenze e pratiche', text: 'Chi lo usa contribuisce a progettarlo, o deve solo adattarsi?' },
         { icon: 'scale', tone: 'ochre', title: 'Usare la tecnologia in modo appropriato', text: 'Risponde a un bisogno reale? È meglio di un’alternativa più semplice o non digitale?' },
@@ -66,7 +66,7 @@ export const reflection: Record<Lang, Reflection> = {
     },
     practice: {
       title: 'Come lavoro nei progetti',
-      text: 'In doliFARM e nei progetti questi principi diventano scelte concrete: software open source, dati che restano a chi li produce, funzioni introdotte solo quando rispondono a un bisogno, formazione in presenza, e la disponibilità a riconoscere quando la soluzione migliore non è digitale.',
+      text: 'In doliFARM e nei progetti questi principi diventano scelte concrete: software open source, dati che restano a chi li produce, funzioni introdotte solo quando rispondono a un bisogno, formazione e accompagnamento, disponibilità a riconoscere quando la soluzione migliore potrebbe non essere digitale.',
       rolesIntro: 'Il mio duplice ruolo si traduce in:',
       roles: [
         { icon: 'layers', tone: 'green', title: 'Responsabile della parte digitale', text: 'In progetti di ricerca e innovazione multi-attore: analisi dei bisogni, progettazione della soluzione, implementazione, governance dei dati, interoperabilità, piano di adozione e formazione.' },
@@ -102,7 +102,7 @@ export const reflection: Record<Lang, Reflection> = {
       title: 'Core principles behind my vision',
       lead: 'Drawing on agroecology, I believe the following principles can guide the development of technology in every field that seeks sustainability and respect for human development.',
       items: [
-        { icon: 'users', tone: 'green', title: 'Engage diverse users', text: 'Who is included, and whose needs or perspectives are overlooked?' },
+        { icon: 'users', tone: 'green', title: 'Engage diverse users', text: 'Who is included, and whose needs or perspectives are excluded instead?' },
         { icon: 'accessibility', tone: 'teal', title: 'Enhance access', text: 'Is the tool affordable, accessible, understandable and available to people with different abilities and resources?' },
         { icon: 'handshake', tone: 'clay', title: 'Co-create knowledge and practices', text: 'Do users shape how it is designed and used, or are they expected to adapt to it?' },
         { icon: 'scale', tone: 'ochre', title: 'Use technology appropriately', text: 'Does it address a genuine need? Is it better than a simpler or non-digital alternative?' },
@@ -113,7 +113,7 @@ export const reflection: Record<Lang, Reflection> = {
     },
     practice: {
       title: 'How I work in projects',
-      text: 'In doliFARM and in my projects these principles become concrete choices: open-source software, data that stays with those who produce it, features introduced only when they answer a need, on-site training, and the willingness to recognise when the best solution is not digital.',
+      text: 'In doliFARM and in my projects these principles become concrete choices: open-source software, data that stays with those who produce it, features introduced only when they answer a need, training and ongoing support, and the willingness to recognise when the best solution may not be digital.',
       rolesIntro: 'In practice, my dual role means:',
       roles: [
         { icon: 'layers', tone: 'green', title: 'Digital lead', text: 'In multi-actor research and innovation projects: needs assessment, solution design, implementation, data governance, interoperability, adoption planning and training.' },
@@ -149,7 +149,7 @@ export const reflection: Record<Lang, Reflection> = {
       title: 'Les principes fondamentaux de ma vision',
       lead: 'En m’inspirant de l’agroécologie, je pense que les principes suivants peuvent guider le développement de la technologie dans tous les domaines qui recherchent la durabilité et le respect du développement humain.',
       items: [
-        { icon: 'users', tone: 'green', title: 'Impliquer des utilisateurs divers', text: 'Qui est inclus, et quels besoins ou points de vue restent à l’écart ?' },
+        { icon: 'users', tone: 'green', title: 'Impliquer des utilisateurs divers', text: 'Qui est inclus, et quels besoins ou points de vue sont au contraire exclus ?' },
         { icon: 'accessibility', tone: 'teal', title: 'Élargir l’accès', text: 'L’outil est-il abordable, accessible, compréhensible et disponible pour des personnes aux capacités et ressources différentes ?' },
         { icon: 'handshake', tone: 'clay', title: 'Co-créer connaissances et pratiques', text: 'Ceux qui l’utilisent contribuent-ils à le concevoir, ou doivent-ils seulement s’y adapter ?' },
         { icon: 'scale', tone: 'ochre', title: 'Utiliser la technologie de manière appropriée', text: 'Répond-elle à un besoin réel ? Est-elle meilleure qu’une alternative plus simple ou non numérique ?' },
@@ -160,7 +160,7 @@ export const reflection: Record<Lang, Reflection> = {
     },
     practice: {
       title: 'Comment je travaille dans les projets',
-      text: 'Dans doliFARM et dans mes projets, ces principes deviennent des choix concrets : logiciels open source, données qui restent à ceux qui les produisent, fonctions introduites seulement lorsqu’elles répondent à un besoin, formation en présentiel, et la volonté de reconnaître quand la meilleure solution n’est pas numérique.',
+      text: 'Dans doliFARM et dans mes projets, ces principes deviennent des choix concrets : logiciels open source, données qui restent à ceux qui les produisent, fonctions introduites seulement lorsqu’elles répondent à un besoin, formation et accompagnement, et la volonté de reconnaître quand la meilleure solution pourrait ne pas être numérique.',
       rolesIntro: 'Concrètement, mon double rôle se traduit par :',
       roles: [
         { icon: 'layers', tone: 'green', title: 'Responsable du volet numérique', text: 'Dans des projets de recherche et d’innovation multi-acteurs : analyse des besoins, conception de la solution, mise en œuvre, gouvernance des données, interopérabilité, plan d’adoption et formation.' },
@@ -196,7 +196,7 @@ export const reflection: Record<Lang, Reflection> = {
       title: 'Principios fundamentales de mi visión',
       lead: 'Inspirándome en la agroecología, creo que los siguientes principios pueden guiar el desarrollo de la tecnología en todos los ámbitos que buscan sostenibilidad y respeto por el desarrollo humano.',
       items: [
-        { icon: 'users', tone: 'green', title: 'Involucrar a usuarios diversos', text: '¿Quién está incluido, y qué necesidades o puntos de vista quedan fuera?' },
+        { icon: 'users', tone: 'green', title: 'Involucrar a usuarios diversos', text: '¿Quién está incluido y qué necesidades o puntos de vista quedan, en cambio, excluidos?' },
         { icon: 'accessibility', tone: 'teal', title: 'Ampliar el acceso', text: '¿La herramienta es asequible, accesible, comprensible y está disponible para personas con capacidades y recursos diferentes?' },
         { icon: 'handshake', tone: 'clay', title: 'Cocrear conocimientos y prácticas', text: '¿Quienes la usan contribuyen a diseñarla, o solo deben adaptarse a ella?' },
         { icon: 'scale', tone: 'ochre', title: 'Usar la tecnología de forma apropiada', text: '¿Responde a una necesidad real? ¿Es mejor que una alternativa más sencilla o no digital?' },
@@ -207,7 +207,7 @@ export const reflection: Record<Lang, Reflection> = {
     },
     practice: {
       title: 'Cómo trabajo en los proyectos',
-      text: 'En doliFARM y en mis proyectos estos principios se convierten en decisiones concretas: software de código abierto, datos que permanecen con quienes los producen, funciones introducidas solo cuando responden a una necesidad, formación presencial y la disposición a reconocer cuándo la mejor solución no es digital.',
+      text: 'En doliFARM y en mis proyectos estos principios se convierten en decisiones concretas: software de código abierto, datos que permanecen con quienes los producen, funciones introducidas solo cuando responden a una necesidad, formación y acompañamiento, y la disposición a reconocer cuándo la mejor solución podría no ser digital.',
       rolesIntro: 'En la práctica, mi doble rol se traduce en:',
       roles: [
         { icon: 'layers', tone: 'green', title: 'Responsable de la parte digital', text: 'En proyectos de investigación e innovación con varios actores: análisis de necesidades, diseño de la solución, implementación, gobernanza de datos, interoperabilidad, plan de adopción y formación.' },

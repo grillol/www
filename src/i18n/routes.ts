@@ -13,7 +13,6 @@ export const routes: Record<PageKey, Partial<Record<Lang, string>>> = {
   privacy: { it: '/privacy/', en: '/en/privacy/', fr: '/fr/confidentialite/', es: '/es/privacidad/' },
 };
 
-export const navKeys: PageKey[] = ['about', 'reflection', 'projects', 'contact'];
 
 // Versione a pagina unica: le voci del menu portano alle sezioni della home.
 export type SectionKey = 'offer' | 'projects' | 'principles' | 'contact';
